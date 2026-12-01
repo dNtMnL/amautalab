@@ -1,11 +1,30 @@
 import React, { useEffect, useState } from 'react';
-import { Atom, BarChart3, Castle, Compass, CheckCircle2, Clock, Sparkles } from 'lucide-react';
-import type { CourseAreaId, CourseModuleDescriptor } from './types/domain';
+import {
+  Atom,
+  BarChart3,
+  Castle,
+  CheckCircle2,
+  Clock,
+  Compass,
+  Gamepad2,
+  LayoutGrid,
+  Play,
+  Sparkles,
+  UserCircle2,
+} from 'lucide-react';
+import { AlquimiaWorkspace } from './components/AlquimiaWorkspace';
+import { CronicasWorkspace } from './components/CronicasWorkspace';
+import { TeacherDashboard } from './components/TeacherDashboard';
+import { fetchCurriculumModules, joinClassroomAsStudent } from './services/api';
+import type { CourseAreaId, CourseModuleDescriptor, PlayableModuleId, StudentSession } from './types/domain';
+
+type AppView = 'HUB' | 'GAME_CIENCIAS' | 'GAME_HISTORIA' | 'TEACHER_PANEL';
 
 const FALLBACK_MODULES: CourseModuleDescriptor[] = [
   {
     id: 'CIENCIAS',
     code: 'CYT-01',
+    milestone: 1,
     areaTitle: 'Ciencia y Tecnología',
     gameTitle: 'Alquimia Elementa',
     genre: 'Plataformas 2D y Puzles de Físicas (Phaser 3 + Matter.js)',
@@ -24,21 +43,23 @@ const FALLBACK_MODULES: CourseModuleDescriptor[] = [
   {
     id: 'HISTORIA',
     code: 'CCSS-02',
+    milestone: 2,
     areaTitle: 'Ciencias Sociales / Historia',
     gameTitle: 'Crónicas del Tiempo: El Mensajero',
-    genre: 'Exploración 2D, Sigilo y Gestión de Recursos',
-    cnebCompetency: 'Construye interpretaciones históricas y gestiona recursos económicos.',
-    readiness: 'PLANNED_PHASE_2',
+    genre: 'Exploración 2D por el Qhapaq Ñan, Gestión de Recursos e Investigación',
+    cnebCompetency: 'Construye interpretaciones históricas y gestiona responsablemente los recursos económicos.',
+    readiness: 'ACTIVE_VERTICAL_SLICE',
     mechanicsSummary: [
-      'Rutas del Qhapaq Ñan administrando resistencia entre tambos andinos',
-      'Decodificación táctil de Quipus por posición y color de cuerda',
-      'Trueque recíproco e identificación de anacronismos históricos',
+      'Carrera de chasqui por el Qhapaq Ñan gestionando aliento, clima de puna y provisiones',
+      'Decodificación posicional de Quipus (centenas, decenas, unidades) desde las qollqas',
+      'Trueque recíproco entre pisos ecológicos y detección de anacronismos en el puente',
     ],
-    telemetryIndicators: ['Precisión contable en quipus', 'Eficiencia logística regional'],
+    telemetryIndicators: ['Precisión contable en quipus', 'Reciprocidad ecológica y cronología'],
   },
   {
     id: 'MATEMATICA',
     code: 'MAT-03',
+    milestone: 3,
     areaTitle: 'Matemática',
     gameTitle: 'La Fortaleza de las Proporciones',
     genre: 'Tower Defense Táctico y Balística Cartesiana',
@@ -62,133 +83,329 @@ const ICONS: Record<CourseAreaId, React.ReactNode> = {
 export default function App() {
   const [modules, setModules] = useState<CourseModuleDescriptor[]>(FALLBACK_MODULES);
   const [soaConnected, setSoaConnected] = useState(false);
+  const [view, setView] = useState<AppView>('HUB');
+  const [teacherPanelModule, setTeacherPanelModule] = useState<PlayableModuleId>('CIENCIAS');
+
+  const [classroomInput, setClassroomInput] = useState('AMA-101');
+  const [aliasInput, setAliasInput] = useState(() => localStorage.getItem('amautalab_student_alias') || 'Estudiante_2A');
+  const [joinError, setJoinError] = useState<string | null>(null);
+  const [joining, setJoining] = useState(false);
+
+  const [studentSession, setStudentSession] = useState<StudentSession | null>(() => {
+    const saved = localStorage.getItem('amautalab_student_session');
+    try {
+      return saved ? (JSON.parse(saved) as StudentSession) : null;
+    } catch {
+      return null;
+    }
+  });
 
   useEffect(() => {
-    fetch('/api/v1/curriculum/modules')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('offline'))))
-      .then((data) => {
-        if (Array.isArray(data?.modules)) {
-          setModules(data.modules);
-        }
+    fetchCurriculumModules()
+      .then((mods) => {
+        if (Array.isArray(mods) && mods.length > 0) setModules(mods);
         setSoaConnected(true);
       })
       .catch(() => setSoaConnected(false));
   }, []);
 
+  const ensureSessionAndOpen = async (targetModule: PlayableModuleId, e?: React.FormEvent) => {
+    e?.preventDefault();
+    setJoinError(null);
+    const code = classroomInput.trim().toUpperCase() || 'AMA-101';
+    const alias = aliasInput.trim() || 'Estudiante_2A';
+
+    setJoining(true);
+    try {
+      const session = await joinClassroomAsStudent(code, alias);
+      setStudentSession(session);
+      localStorage.setItem('amautalab_student_alias', session.studentAlias);
+      localStorage.setItem('amautalab_student_session', JSON.stringify(session));
+      setTeacherPanelModule(targetModule);
+      setView(targetModule === 'HISTORIA' ? 'GAME_HISTORIA' : 'GAME_CIENCIAS');
+    } catch (err) {
+      if (!soaConnected) {
+        const fallback: StudentSession = {
+          classroomCode: code,
+          studentAlias: alias,
+          gradeSection: '2.° Secundaria — Sección A',
+          activeModule: targetModule,
+          sessionStatus: 'ACTIVE',
+          joinedAt: new Date().toISOString(),
+        };
+        setStudentSession(fallback);
+        setTeacherPanelModule(targetModule);
+        setView(targetModule === 'HISTORIA' ? 'GAME_HISTORIA' : 'GAME_CIENCIAS');
+      } else {
+        setJoinError(err instanceof Error ? err.message : 'No se pudo conectar al aula.');
+      }
+    } finally {
+      setJoining(false);
+    }
+  };
+
+  const openModuleFromNav = (target: PlayableModuleId) => {
+    if (studentSession) {
+      setTeacherPanelModule(target);
+      setView(target === 'HISTORIA' ? 'GAME_HISTORIA' : 'GAME_CIENCIAS');
+    } else {
+      void ensureSessionAndOpen(target);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      <header className="border-b border-slate-800 bg-slate-900/70 backdrop-blur px-6 py-4">
-        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur px-4 sm:px-6 py-3 sticky top-0 z-30">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <button type="button" onClick={() => setView('HUB')} className="flex items-center gap-3 text-left group">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition">
               <Sparkles className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h1 className="text-xl font-black tracking-tight">AmautaLab</h1>
-              <p className="text-xs text-slate-400">
-                Plataforma Modular de Aprendizaje Integrado (Stealth Learning) · Aula AMA-101
+              <h1 className="text-lg font-black tracking-tight leading-tight">AmautaLab</h1>
+              <p className="text-[11px] text-slate-400">
+                Stealth Learning · TOGAF + SOA · Aula {studentSession?.classroomCode || classroomInput}
               </p>
             </div>
-          </div>
+          </button>
 
-          <div className="flex items-center gap-3">
+          <nav className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setView('HUB')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                view === 'HUB'
+                  ? 'bg-slate-800 border-cyan-500/50 text-white'
+                  : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5 text-cyan-400" />
+              Hub Curricular
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openModuleFromNav('CIENCIAS')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                view === 'GAME_CIENCIAS'
+                  ? 'bg-cyan-500 text-slate-950 border-cyan-400'
+                  : 'bg-cyan-500/15 border-cyan-500/40 text-cyan-200 hover:bg-cyan-500/25'
+              }`}
+            >
+              <Gamepad2 className="w-3.5 h-3.5" />
+              Alquimia Elementa
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openModuleFromNav('HISTORIA')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                view === 'GAME_HISTORIA'
+                  ? 'bg-amber-500 text-slate-950 border-amber-400'
+                  : 'bg-amber-500/15 border-amber-500/40 text-amber-200 hover:bg-amber-500/25'
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5" />
+              Crónicas del Tiempo
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setView('TEACHER_PANEL')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                view === 'TEACHER_PANEL'
+                  ? 'bg-indigo-500 text-white border-indigo-400'
+                  : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
+              }`}
+            >
+              <BarChart3 className="w-3.5 h-3.5 text-cyan-300" />
+              Panel Analítico Docente
+            </button>
+
             <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
+              className={`hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
                 soaConnected
                   ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
                   : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
-              {soaConnected ? 'Núcleo SOA Conectado' : 'Modo Previsualización'}
+              {soaConnected ? 'SOA Activo' : 'Sin conexión SOA'}
             </span>
-            <button
-              type="button"
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold transition"
-            >
-              <BarChart3 className="w-4 h-4 text-cyan-400" />
-              Panel Analítico Docente
-            </button>
-          </div>
+          </nav>
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-10">
-        <div className="mb-8">
-          <span className="text-xs font-bold uppercase tracking-widest text-cyan-400">
-            Selecciona un Área Curricular
-          </span>
-          <h2 className="text-3xl font-black mt-1">
-            Aprende experimentando con sistemas reales, cero cuestionarios
-          </h2>
-          <p className="text-sm text-slate-400 mt-2 max-w-3xl">
-            Cada curso es un videojuego 2D independiente donde las leyes físicas, los procesos históricos y las
-            proporciones matemáticas son las herramientas directas para superar cada nivel.
-          </p>
-        </div>
+      {view === 'GAME_CIENCIAS' && studentSession ? (
+        <main className="flex-1">
+          <AlquimiaWorkspace
+            session={studentSession}
+            onOpenTeacherPanel={() => {
+              setTeacherPanelModule('CIENCIAS');
+              setView('TEACHER_PANEL');
+            }}
+            onBackToHub={() => setView('HUB')}
+          />
+        </main>
+      ) : view === 'GAME_HISTORIA' && studentSession ? (
+        <main className="flex-1">
+          <CronicasWorkspace
+            session={studentSession}
+            onOpenTeacherPanel={() => {
+              setTeacherPanelModule('HISTORIA');
+              setView('TEACHER_PANEL');
+            }}
+            onBackToHub={() => setView('HUB')}
+          />
+        </main>
+      ) : view === 'TEACHER_PANEL' ? (
+        <main className="flex-1">
+          <TeacherDashboard
+            defaultClassroomCode={studentSession?.classroomCode || classroomInput}
+            initialModuleId={teacherPanelModule}
+          />
+        </main>
+      ) : (
+        <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-8">
+          {/* Student Session Bar */}
+          <form
+            onSubmit={(e) => void ensureSessionAndOpen('HISTORIA', e)}
+            className="mb-8 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/35 border border-amber-500/30 p-5 flex flex-wrap items-end justify-between gap-4 shadow-xl shadow-slate-950/50"
+          >
+            <div className="max-w-xl">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400">
+                Hitos 1 y 2 Activos · Identificación de Sesión Estudiantil (SVC-01)
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black mt-1 leading-tight">
+                Aprende experimentando con mundos reales, cero cuestionarios
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-400 mt-1.5">
+                Conéctate a tu aula para transmitir telemetría invisible (<em>Stealth Assessment</em>) en tiempo real al
+                Panel Analítico Docente.
+              </p>
+            </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {modules.map((mod) => {
-            const isReady = mod.readiness === 'ACTIVE_VERTICAL_SLICE';
-            return (
-              <article
-                key={mod.id}
-                className={`rounded-2xl border p-6 flex flex-col justify-between transition ${
-                  isReady
-                    ? 'bg-slate-900/90 border-cyan-500/50 shadow-xl shadow-cyan-950/40'
-                    : 'bg-slate-900/50 border-slate-800'
-                }`}
+            <div className="flex flex-wrap items-end gap-2.5">
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Código de Aula</label>
+                <input
+                  type="text"
+                  value={classroomInput}
+                  onChange={(e) => setClassroomInput(e.target.value.toUpperCase())}
+                  className="w-28 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono font-bold text-cyan-300 uppercase focus:outline-none focus:border-cyan-400"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                  Alias del Estudiante
+                </label>
+                <div className="relative">
+                  <UserCircle2 className="w-4 h-4 text-slate-500 absolute left-2.5 top-2" />
+                  <input
+                    type="text"
+                    value={aliasInput}
+                    onChange={(e) => setAliasInput(e.target.value)}
+                    placeholder="Ej. Camila_2A"
+                    className="w-44 rounded-xl bg-slate-950 border border-slate-700 pl-8 pr-3 py-2 text-xs font-semibold text-white focus:outline-none focus:border-amber-400"
+                    required
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                disabled={joining}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition shadow-lg shadow-amber-500/20"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800">{ICONS[mod.id]}</div>
-                    <span
-                      className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${
-                        isReady
-                          ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40'
-                          : 'bg-slate-800 text-slate-400 border-slate-700'
-                      }`}
-                    >
-                      {isReady ? 'Hito 1 · En Construcción Activa' : 'Siguiente Fase Modular'}
-                    </span>
+                <Play className="w-4 h-4 fill-current" />
+                {joining ? 'Conectando...' : 'Jugar Crónicas del Tiempo'}
+              </button>
+            </div>
+            {joinError && <p className="w-full text-xs text-rose-400 font-semibold">{joinError}</p>}
+          </form>
+
+          {/* 3 Modular Course Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {modules.map((mod) => {
+              const isPlayable = mod.readiness === 'ACTIVE_VERTICAL_SLICE' && (mod.id === 'CIENCIAS' || mod.id === 'HISTORIA');
+              const isHistoria = mod.id === 'HISTORIA';
+              return (
+                <article
+                  key={mod.id}
+                  className={`rounded-2xl border p-6 flex flex-col justify-between transition ${
+                    isPlayable
+                      ? isHistoria
+                        ? 'bg-slate-900/95 border-amber-500/60 shadow-xl shadow-amber-950/35'
+                        : 'bg-slate-900/95 border-cyan-500/60 shadow-xl shadow-cyan-950/40'
+                      : 'bg-slate-900/45 border-slate-800'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800">{ICONS[mod.id]}</div>
+                      <span
+                        className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${
+                          isPlayable
+                            ? isHistoria
+                              ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                              : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                            : 'bg-slate-800 text-slate-400 border-slate-700'
+                        }`}
+                      >
+                        {isPlayable
+                          ? `Hito ${mod.milestone ?? (isHistoria ? 2 : 1)} · Jugable 100%`
+                          : 'Siguiente Fase Modular'}
+                      </span>
+                    </div>
+
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{mod.areaTitle}</p>
+                    <h3 className="text-xl font-black text-white mt-0.5">{mod.gameTitle}</h3>
+                    <p className={`text-xs font-medium mt-1 ${isHistoria ? 'text-amber-300/90' : 'text-cyan-300/90'}`}>
+                      {mod.genre}
+                    </p>
+
+                    <p className="text-xs text-slate-400 mt-3 leading-relaxed border-l-2 border-slate-700 pl-3">
+                      {mod.cnebCompetency}
+                    </p>
+
+                    <ul className="mt-4 space-y-2">
+                      {mod.mechanicsSummary.map((m) => (
+                        <li key={m} className="text-xs text-slate-300 flex items-start gap-2">
+                          <span className={`${isHistoria ? 'text-amber-400' : 'text-cyan-400'} font-bold`}>•</span>
+                          <span>{m}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{mod.areaTitle}</p>
-                  <h3 className="text-xl font-black text-white mt-0.5">{mod.gameTitle}</h3>
-                  <p className="text-xs text-cyan-300/90 font-medium mt-1">{mod.genre}</p>
-
-                  <p className="text-xs text-slate-400 mt-3 leading-relaxed border-l-2 border-slate-700 pl-3">
-                    {mod.cnebCompetency}
-                  </p>
-
-                  <ul className="mt-4 space-y-2">
-                    {mod.mechanicsSummary.map((m) => (
-                      <li key={m} className="text-xs text-slate-300 flex items-start gap-2">
-                        <span className="text-cyan-400 font-bold">•</span>
-                        <span>{m}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
-                    <Clock className="w-3.5 h-3.5" />
-                    Telemetría CNEB activa
-                  </span>
-                  <span
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
-                      isReady ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-400'
-                    }`}
-                  >
-                    {isReady ? 'Módulo Prioritario' : 'Programado'}
-                  </span>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </main>
+                  <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+                      <Clock className="w-3.5 h-3.5" />
+                      Telemetría CNEB activa
+                    </span>
+                    {isPlayable ? (
+                      <button
+                        type="button"
+                        onClick={() => void ensureSessionAndOpen(mod.id as PlayableModuleId)}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-slate-950 text-xs font-black transition ${
+                          isHistoria ? 'bg-amber-500 hover:bg-amber-400' : 'bg-cyan-500 hover:bg-cyan-400'
+                        }`}
+                      >
+                        <Play className="w-3.5 h-3.5 fill-current" />
+                        {isHistoria ? 'Iniciar Travesía' : 'Iniciar Laboratorio'}
+                      </button>
+                    ) : (
+                      <span className="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-400">
+                        Programado
+                      </span>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </main>
+      )}
     </div>
   );
 }

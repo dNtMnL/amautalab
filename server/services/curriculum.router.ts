@@ -1,46 +1,51 @@
 import { Router } from 'express';
 import type { CourseModuleDescriptor } from '../../src/types/domain.js';
+import { ALQUIMIA_CHAMBERS, CRONICAS_CHAMBERS } from './scoring.js';
 
 export const CURRICULUM_MODULES: CourseModuleDescriptor[] = [
   {
     id: 'CIENCIAS',
     code: 'CYT-01',
+    milestone: 1,
     areaTitle: 'Ciencia y Tecnología',
     gameTitle: 'Alquimia Elementa',
-    genre: 'Plataformas 2D y Puzles de Físicas (Matter.js)',
+    genre: 'Plataformas 2D y Puzles de Físicas (Phaser 3 + Matter.js)',
     cnebCompetency:
-      'Explica el mundo físico basándose en conocimientos sobre los seres vivos, materia y energía.',
+      'Explica el mundo físico basándose en conocimientos sobre los seres vivos, materia y energía, biodiversidad, Tierra y universo.',
     readiness: 'ACTIVE_VERTICAL_SLICE',
     mechanicsSummary: [
-      'Modulador térmico (-20 °C / +120 °C) para congelar y evaporar fluidos en tiempo real',
-      'Calibración de masa (kg), fuerza de impulso (N) y fricción superficial en vagonetas',
-      'Equilibrio de densidad y flotabilidad hidrostática sin cuestionarios de texto',
+      'Modulador térmico (-20 °C / +120 °C) para congelar y evaporar agua en tiempo real',
+      'Calibración física de masa (kg), impulso del pistón (N) y fricción superficial (Hielo, Madera, Basalto)',
+      'Equilibrio de densidad relativa y empuje hidrostático (Principio de Arquímedes) sin cuestionarios',
     ],
     telemetryIndicators: [
-      'Eficiencia en transiciones de estado de la materia',
-      'Convergencia experimental en relación fuerza-masa-fricción',
-      'Tiempo de resolución autónoma por cámara de laboratorio',
+      'Eficiencia en transiciones de estado de la materia (sólido, líquido, gas)',
+      'Convergencia experimental sistemática en la relación fuerza-masa-fricción',
+      'Tiempo de resolución autónoma y detección de errores conceptuales por cámara',
     ],
+    chambers: ALQUIMIA_CHAMBERS,
   },
   {
     id: 'HISTORIA',
     code: 'CCSS-02',
+    milestone: 2,
     areaTitle: 'Ciencias Sociales / Historia',
     gameTitle: 'Crónicas del Tiempo: El Mensajero',
-    genre: 'Exploración 2D, Gestión de Recursos e Investigación',
+    genre: 'Exploración 2D por el Qhapaq Ñan, Gestión de Recursos e Investigación (Phaser 3 Arcade)',
     cnebCompetency:
-      'Construye interpretaciones históricas y gestiona responsablemente los recursos económicos.',
-    readiness: 'PLANNED_PHASE_2',
+      'Construye interpretaciones históricas · Gestiona responsablemente el espacio y el ambiente · Gestiona responsablemente los recursos económicos.',
+    readiness: 'ACTIVE_VERTICAL_SLICE',
     mechanicsSummary: [
-      'Recorrido estratégico por tambos del Qhapaq Ñan gestionando resistencia y clima',
-      'Decodificación posicional de Quipus (centenas, decenas, unidades y color de cuerda)',
-      'Trueque recíproco andino sin moneda y detección de anacronismos históricos',
+      'Carrera de chasqui por el Qhapaq Ñan gestionando aliento, clima de la puna y provisiones entre tambos',
+      'Lectura posicional de quipus (huk, chunka, pachak) para despachar exactamente desde las qollqas',
+      'Trueque recíproco entre pisos ecológicos y detección de anacronismos como guardián del puente',
     ],
     telemetryIndicators: [
-      'Precisión de lectura contable en quipus andinos',
-      'Índice de equilibrio logístico entre pisos ecológicos',
-      'Tasa de detección de inconsistencias cronológicas',
+      'Precisión de lectura posicional en quipus andinos',
+      'Eficiencia y reciprocidad del trueque entre pisos ecológicos',
+      'Tasa de detección de anacronismos y calidad de la evidencia',
     ],
+    chambers: CRONICAS_CHAMBERS,
   },
   {
     id: 'MATEMATICA',
@@ -68,8 +73,23 @@ export const curriculumRouter = Router();
 
 curriculumRouter.get('/modules', (_req, res) => {
   res.json({
+    ok: true,
     service: 'CurriculumCatalogService',
     version: '1.0.0',
     modules: CURRICULUM_MODULES,
+  });
+});
+
+curriculumRouter.get('/modules/:id', (req, res) => {
+  const id = req.params.id.trim().toUpperCase();
+  const found = CURRICULUM_MODULES.find((m) => m.id === id);
+  if (!found) {
+    res.status(404).json({ ok: false, error: `Módulo curricular ${id} no encontrado.` });
+    return;
+  }
+  res.json({
+    ok: true,
+    service: 'CurriculumCatalogService',
+    module: found,
   });
 });
