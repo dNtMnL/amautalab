@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { CourseModuleDescriptor } from '../../src/types/domain.js';
-import { ALQUIMIA_CHAMBERS, CRONICAS_CHAMBERS } from './scoring.js';
+import { ALQUIMIA_CHAMBERS, CRONICAS_CHAMBERS, FORTALEZA_CHAMBERS } from './scoring.js';
 
 export const CURRICULUM_MODULES: CourseModuleDescriptor[] = [
   {
@@ -50,22 +50,24 @@ export const CURRICULUM_MODULES: CourseModuleDescriptor[] = [
   {
     id: 'MATEMATICA',
     code: 'MAT-03',
+    milestone: 3,
     areaTitle: 'Matemática',
     gameTitle: 'La Fortaleza de las Proporciones',
-    genre: 'Tower Defense Táctico y Balística Cartesiana 2D',
+    genre: 'Tower Defense Táctico y Balística Cartesiana 2D (Phaser 3)',
     cnebCompetency:
       'Resuelve problemas de cantidad y problemas de forma, movimiento y localización.',
-    readiness: 'PLANNED_PHASE_3',
+    readiness: 'ACTIVE_VERTICAL_SLICE',
     mechanicsSummary: [
-      'Mezcla visual de fracciones y porcentajes exactos en reactores defensivos',
-      'Ajuste de ángulos de elevación y coordenadas cartesianas (x, y) en tiempo real',
-      'Gestión proporcional de escudos y velocidades por oleada',
+      'Reactores visuales de fracciones (1/2, 1/4, 1/8) para igualar escudos enemigos sin sobrecarga',
+      'Mezclador porcentual de dos cristales (complemento al 100 % y conversión fracción ↔ porcentaje)',
+      'Artillería parabólica en plano cartesiano (x, y) ajustando ángulo θ y velocidad v₀ sobre murallas',
     ],
     telemetryIndicators: [
       'Exactitud en equivalencias de fracciones y porcentajes',
-      'Error angular y espacial en trayectorias parabólicas',
-      'Velocidad de cálculo aplicado bajo presión táctica',
+      'Error espacial y convergencia angular en trayectorias cartesianas',
+      'Velocidad de calibración matemática bajo presión táctica',
     ],
+    chambers: FORTALEZA_CHAMBERS,
   },
 ];
 

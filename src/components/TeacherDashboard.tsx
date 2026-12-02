@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   Atom,
   BarChart3,
+  Castle,
   CheckCircle2,
   Clock,
   Compass,
@@ -247,6 +248,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
   const hasDemoStudents = Boolean(report?.students.some((s) => s.studentAlias.startsWith('Demo_')));
   const isHistoria = selectedModule === 'HISTORIA';
+  const isMatematica = selectedModule === 'MATEMATICA';
+  const stageSingular = isHistoria ? 'Jornada' : isMatematica ? 'Oleada' : 'Cámara';
+  const stageShortPrefix = isHistoria ? 'J' : isMatematica ? 'O' : 'C';
 
   return (
     <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
@@ -273,8 +277,15 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
               )}
             </div>
             <h2 className="text-2xl font-black text-white mt-1 flex items-center gap-2">
-              <BarChart3 className={`w-6 h-6 ${isHistoria ? 'text-amber-400' : 'text-cyan-400'}`} />
-              Panel Analítico Docente — {isHistoria ? 'Historia (Crónicas del Tiempo)' : 'Ciencia y Tecnología (Alquimia Elementa)'}
+              <BarChart3
+                className={`w-6 h-6 ${isHistoria ? 'text-amber-400' : isMatematica ? 'text-violet-400' : 'text-cyan-400'}`}
+              />
+              Panel Analítico Docente —{' '}
+              {isHistoria
+                ? 'Historia (Crónicas del Tiempo)'
+                : isMatematica
+                ? 'Matemática (La Fortaleza de las Proporciones)'
+                : 'Ciencia y Tecnología (Alquimia Elementa)'}
             </h2>
             <p className="text-xs text-slate-400 mt-1">
               {report?.cnebCompetency ||
@@ -283,7 +294,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           </div>
 
           {/* Module Switcher Tabs */}
-          <div className="inline-flex rounded-xl bg-slate-950 border border-slate-800 p-1">
+          <div className="inline-flex flex-wrap rounded-xl bg-slate-950 border border-slate-800 p-1">
             <button
               type="button"
               onClick={() => setSelectedModule('CIENCIAS')}
@@ -307,6 +318,18 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
             >
               <Compass className="w-4 h-4" />
               Hito 2 · Historia
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedModule('MATEMATICA')}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-black transition ${
+                selectedModule === 'MATEMATICA'
+                  ? 'bg-violet-500 text-white shadow'
+                  : 'text-slate-400 hover:text-violet-300'
+              }`}
+            >
+              <Castle className="w-4 h-4" />
+              Hito 3 · Matemática
             </button>
           </div>
         </div>
@@ -580,19 +603,27 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
               {/* Dynamic Stage / Chamber Performance */}
               <section className="rounded-2xl bg-slate-900/90 border border-slate-800 p-5">
                 <h3 className="text-sm font-black text-white mb-4">
-                  {isHistoria ? 'Desempeño Histórico por Jornada / Tambo' : 'Desempeño Experimental por Cámara Física'}
+                  {isHistoria
+                    ? 'Desempeño Histórico por Jornada / Tambo'
+                    : isMatematica
+                    ? 'Desempeño Matemático por Oleada Táctica'
+                    : 'Desempeño Experimental por Cámara Física'}
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {report.chambers.map((ch) => (
                     <div key={ch.chamberId} className="rounded-xl bg-slate-950/90 border border-slate-800 p-3.5">
                       <div className="flex items-center justify-between mb-1">
-                        <span className={`text-[10px] font-bold uppercase ${isHistoria ? 'text-amber-400' : 'text-cyan-400'}`}>
-                          {isHistoria ? `Jornada ${ch.order}` : `Cámara ${ch.order}`}
+                        <span
+                          className={`text-[10px] font-bold uppercase ${
+                            isHistoria ? 'text-amber-400' : isMatematica ? 'text-violet-400' : 'text-cyan-400'
+                          }`}
+                        >
+                          {stageSingular} {ch.order}
                         </span>
                         <span className="text-xs font-black text-emerald-300">{ch.completionRatePct}%</span>
                       </div>
                       <h4 className="text-xs font-bold text-white leading-snug">
-                        {ch.title.replace(/^(Cámara|Jornada) \d — /, '')}
+                        {ch.title.replace(/^(Cámara|Jornada|Oleada) \d — /, '')}
                       </h4>
                       <p className="text-[10px] text-slate-400 mt-1">{ch.physicsTopic}</p>
 
@@ -699,7 +730,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       <th className="py-2.5 px-3">Nivel CNEB</th>
                       {report.chambers.map((ch) => (
                         <th key={ch.chamberId} className="py-2.5 px-3">
-                          {isHistoria ? `J${ch.order}` : `C${ch.order}`}
+                          {stageShortPrefix}
+                          {ch.order}
                           {ch.chamberId === report.convergenceChamberId ? ' (Converg.)' : ''}
                         </th>
                       ))}

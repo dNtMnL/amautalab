@@ -6,9 +6,11 @@ export type AlquimiaChamberId = 'CAMARA_1_ESTADOS' | 'CAMARA_2_DINAMICA' | 'CAMA
 
 export type HistoriaChamberId = 'TAMBO_1_QUIPU' | 'TAMBO_2_TRUEQUE' | 'TAMBO_3_ANACRONISMOS';
 
-export type ChamberId = AlquimiaChamberId | HistoriaChamberId;
+export type MatematicaChamberId = 'OLEADA_1_FRACCIONES' | 'OLEADA_2_PORCENTAJES' | 'OLEADA_3_BALISTICA';
 
-export type PlayableModuleId = Extract<CourseAreaId, 'CIENCIAS' | 'HISTORIA'>;
+export type ChamberId = AlquimiaChamberId | HistoriaChamberId | MatematicaChamberId;
+
+export type PlayableModuleId = Extract<CourseAreaId, 'CIENCIAS' | 'HISTORIA' | 'MATEMATICA'>;
 
 export type AndeanGoodId = 'MAIZ' | 'AJI' | 'ALGODON' | 'LANA' | 'CHARQUI' | 'CHUNO' | 'COCA';
 
@@ -213,6 +215,21 @@ export interface CronicasHudSnapshot {
   elapsedSec: number;
   stamina: number | null;
   inventory: Record<AndeanGoodId, number>;
+  readouts: { label: string; value: string; accent: 'cyan' | 'amber' | 'emerald' | 'slate' | 'rose' }[];
+  lastTelemetryLabel: string | null;
+}
+
+export interface FortalezaHudSnapshot {
+  chamberId: MatematicaChamberId;
+  chamberOrder: number;
+  title: string;
+  topic: string;
+  objectiveHint: string;
+  statusBanner: string;
+  statusTone: 'info' | 'success' | 'warning';
+  completedChambers: MatematicaChamberId[];
+  fortressIntegrity: number;
+  elapsedSec: number;
   readouts: { label: string; value: string; accent: 'cyan' | 'amber' | 'emerald' | 'slate' | 'rose' }[];
   lastTelemetryLabel: string | null;
 }

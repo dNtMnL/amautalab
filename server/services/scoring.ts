@@ -87,6 +87,45 @@ export const CRONICAS_CHAMBERS: ChamberDescriptor[] = [
   },
 ];
 
+export const FORTALEZA_CHAMBERS: ChamberDescriptor[] = [
+  {
+    id: 'OLEADA_1_FRACCIONES',
+    order: 1,
+    title: 'Oleada 1 — Reactores de Fracciones Visuales',
+    shortTitle: '1. Fracciones',
+    physicsTopic: 'Equivalencia y suma heterogénea de fracciones (1/2, 1/4, 1/8) en tanques de energía',
+    cnebPerformance:
+      'Expresa con diversas representaciones su comprensión de fracciones equivalentes y operaciones aditivas de cantidad.',
+    objectiveSummary:
+      'Calibra el reactor combinando válvulas de 1/2, 1/4 y 1/8 hasta igualar exactamente el escudo fraccionario de cada gólem.',
+    expectedAttempts: 4,
+  },
+  {
+    id: 'OLEADA_2_PORCENTAJES',
+    order: 2,
+    title: 'Oleada 2 — Mezclador Porcentual y Escudos Duales',
+    shortTitle: '2. Porcentajes',
+    physicsTopic: 'Porcentajes complementarios al 100 % y conversión fracción ↔ porcentaje',
+    cnebPerformance:
+      'Establece relaciones entre porcentajes, fracciones y proporciones para resolver problemas tácticos de cantidad.',
+    objectiveSummary:
+      'Mezcla Criógeno Cian y Plasma Magenta completando exactamente el 100 % requerido por cada autómata bi-núcleo.',
+    expectedAttempts: 4,
+  },
+  {
+    id: 'OLEADA_3_BALISTICA',
+    order: 3,
+    title: 'Oleada 3 — Artillería Cartesiana y Ángulos Parabólicos',
+    shortTitle: '3. Balística (x, y)',
+    physicsTopic: 'Coordenadas cartesianas (x, y), ángulos de elevación θ y trayectoria parabólica',
+    cnebPerformance:
+      'Modela ubicaciones y trayectorias en el plano cartesiano empleando ángulos y coordenadas para superar obstáculos.',
+    objectiveSummary:
+      'Ajusta ángulo θ y velocidad inicial v₀ en el plano cartesiano (x, y) para superar las murallas e impactar los 3 generadores enemigos.',
+    expectedAttempts: 6,
+  },
+];
+
 export interface ModuleAnalyticsConfig {
   moduleId: PlayableModuleId;
   moduleTitle: string;
@@ -115,10 +154,22 @@ export const MODULE_ANALYTICS_REGISTRY: Record<PlayableModuleId, ModuleAnalytics
     convergenceChamberId: 'TAMBO_1_QUIPU',
     durationPenaltyMs: 420_000,
   },
+  MATEMATICA: {
+    moduleId: 'MATEMATICA',
+    moduleTitle: 'Matemática — La Fortaleza de las Proporciones',
+    cnebCompetency:
+      'Resuelve problemas de cantidad · Resuelve problemas de forma, movimiento y localización.',
+    chambers: FORTALEZA_CHAMBERS,
+    convergenceChamberId: 'OLEADA_3_BALISTICA',
+    durationPenaltyMs: 300_000,
+  },
 };
 
 export function resolvePlayableModule(raw: unknown): PlayableModuleId {
-  return String(raw ?? '').trim().toUpperCase() === 'HISTORIA' ? 'HISTORIA' : 'CIENCIAS';
+  const normalized = String(raw ?? '').trim().toUpperCase();
+  if (normalized === 'HISTORIA') return 'HISTORIA';
+  if (normalized === 'MATEMATICA') return 'MATEMATICA';
+  return 'CIENCIAS';
 }
 
 type CatalogEntry = { chamberId: ChamberId; label: string; pedagogicalAction: string; severity: 'ALTA' | 'MEDIA' | 'BAJA' };
@@ -277,6 +328,78 @@ export const CONCEPTUAL_ERROR_CATALOG: Record<string, CatalogEntry> = {
     label: 'Detención correcta con evidencia histórica equivocada',
     pedagogicalAction: 'Exigir la justificación de cada inferencia histórica con la fuente o el objeto específico que la sustenta.',
     severity: 'BAJA',
+  },
+
+  // ───────────── Matemática · La Fortaleza de las Proporciones ─────────────
+  FRACCION_SOBRECARGA: {
+    chamberId: 'OLEADA_1_FRACCIONES',
+    label: 'Sobrecarga del reactor fraccionario (> 1 entero / > 8/8)',
+    pedagogicalAction:
+      'Reforzar la noción de la unidad (1 = 2/2 = 4/4 = 8/8) y estimar el espacio restante del tanque antes de abrir otra válvula.',
+    severity: 'MEDIA',
+  },
+  FRACCION_EQUIVALENCIA_ERRONEA: {
+    chamberId: 'OLEADA_1_FRACCIONES',
+    label: 'Error de equivalencia o confusión de denominadores al igualar la fracción del escudo',
+    pedagogicalAction:
+      'Trabajar equivalencias con barras fraccionarias (1/2 = 2/4 = 4/8; 3/4 = 6/8) antes de sumar fracciones heterogéneas.',
+    severity: 'ALTA',
+  },
+  FRACCION_CARGA_INSUFICIENTE: {
+    chamberId: 'OLEADA_1_FRACCIONES',
+    label: 'Disparo con fracción inferior al requisito del escudo enemigo',
+    pedagogicalAction:
+      'Practicar la descomposición aditiva de fracciones propias (p. ej., 7/8 = 1/2 + 1/4 + 1/8) verificando la barra visual.',
+    severity: 'BAJA',
+  },
+  FRACCION_CARGA_EXCEDIDA: {
+    chamberId: 'OLEADA_1_FRACCIONES',
+    label: 'Disparo con fracción superior al escudo sin igualar la proporción exacta',
+    pedagogicalAction:
+      'Contrastar fracciones mayores y menores con denominador común (8) para reconocer cuándo una mezcla se pasó del objetivo.',
+    severity: 'MEDIA',
+  },
+  PORCENTAJE_COMPLEMENTO_100: {
+    chamberId: 'OLEADA_2_PORCENTAJES',
+    label: 'Mezcla porcentual que no completa exactamente el 100 %',
+    pedagogicalAction:
+      'Reforzar el cálculo del porcentaje complementario (100 % − p %) en mezclas de dos componentes.',
+    severity: 'ALTA',
+  },
+  PORCENTAJE_INVERSION_MEZCLA: {
+    chamberId: 'OLEADA_2_PORCENTAJES',
+    label: 'Inversión de componentes en la proporción porcentual (Cian vs. Magenta)',
+    pedagogicalAction:
+      'Relacionar cada porcentaje con su magnitud y categoría específica para evitar confundir el orden de la razón.',
+    severity: 'MEDIA',
+  },
+  CONVERSION_FRACCION_PORCENTAJE: {
+    chamberId: 'OLEADA_2_PORCENTAJES',
+    label: 'Error al convertir fracciones notables a porcentajes (p. ej., 3/4 = 75 %)',
+    pedagogicalAction:
+      'Consolidar la tabla visual de equivalencias clave: 1/4 = 25 %, 1/2 = 50 %, 3/4 = 75 %, 1/5 = 20 %.',
+    severity: 'ALTA',
+  },
+  ANGULO_MURO_BLOQUEO: {
+    chamberId: 'OLEADA_3_BALISTICA',
+    label: 'Ángulo de elevación demasiado bajo: trayectoria bloqueada por muralla intermedia',
+    pedagogicalAction:
+      'Analizar cómo el ángulo θ controla la componente vertical (v₀·sen θ) y la altura máxima de la parábola sobre obstáculos.',
+    severity: 'ALTA',
+  },
+  BALISTICA_ALCANCE_CORTO: {
+    chamberId: 'OLEADA_3_BALISTICA',
+    label: 'Impacto por debajo de la coordenada x objetivo (velocidad o ángulo insuficiente)',
+    pedagogicalAction:
+      'Relacionar la lectura de coordenadas (x, y) en el plano cartesiano con el incremento sistemático de velocidad inicial v₀.',
+    severity: 'MEDIA',
+  },
+  BALISTICA_ALCANCE_LARGO: {
+    chamberId: 'OLEADA_3_BALISTICA',
+    label: 'Sobreimpulso más allá de la coordenada objetivo (x, y)',
+    pedagogicalAction:
+      'Ajustar finamente una sola variable (v₀ o θ) observando la distancia de error Δd en el plano cartesiano.',
+    severity: 'MEDIA',
   },
 };
 

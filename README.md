@@ -15,8 +15,10 @@
    - **Tambo de Hatun Xauxa (Quipus):** decodificación posicional decimal (*pachak*, *chunka*, *huk* y cero posicional) para despachar desde las qollqas y detectar escasez regional.
    - **Feria de Vilcashuamán (Trueque):** balanza de reciprocidad (*ayni*) sin moneda entre pisos ecológicos (modelo de John Murra).
    - **Chaka del Apurímac (c. 1500):** puesto de control histórico para distinguir tecnología andina prehispánica de anacronismos posteriores a 1532.
-3. **Matemática — *La Fortaleza de las Proporciones* (Hito 3 · Programado)**
-   - Defensa táctica calibrando tanques de energía mediante **fracciones y porcentajes visuales**, y artillería parabólica con **ángulos y coordenadas `(x, y)`**.
+3. **Matemática — *La Fortaleza de las Proporciones* (Hito 3 · Jugable 100% · Phaser 3)**
+   - **Reactores de Fracciones Visuales:** combinación táctica de válvulas (`1/2`, `1/4`, `1/8`) sin sobrecarga para igualar escudos fraccionarios enemigos.
+   - **Mezclador Porcentual Dual:** calibración de Criógeno Cian y Plasma Magenta completando el `100 %` y convirtiendo fracciones a porcentajes (`3/4 ↔ 75 %`).
+   - **Artillería Cartesiana y Ángulos:** mortero parabólico en plano cartesiano `(x, y)` ajustando ángulo `θ` y velocidad `v₀` sobre murallas protectoras.
 
 ---
 

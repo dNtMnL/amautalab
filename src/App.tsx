@@ -14,11 +14,12 @@ import {
 } from 'lucide-react';
 import { AlquimiaWorkspace } from './components/AlquimiaWorkspace';
 import { CronicasWorkspace } from './components/CronicasWorkspace';
+import { FortalezaWorkspace } from './components/FortalezaWorkspace';
 import { TeacherDashboard } from './components/TeacherDashboard';
 import { fetchCurriculumModules, joinClassroomAsStudent } from './services/api';
 import type { CourseAreaId, CourseModuleDescriptor, PlayableModuleId, StudentSession } from './types/domain';
 
-type AppView = 'HUB' | 'GAME_CIENCIAS' | 'GAME_HISTORIA' | 'TEACHER_PANEL';
+type AppView = 'HUB' | 'GAME_CIENCIAS' | 'GAME_HISTORIA' | 'GAME_MATEMATICA' | 'TEACHER_PANEL';
 
 const FALLBACK_MODULES: CourseModuleDescriptor[] = [
   {
@@ -62,15 +63,15 @@ const FALLBACK_MODULES: CourseModuleDescriptor[] = [
     milestone: 3,
     areaTitle: 'Matemática',
     gameTitle: 'La Fortaleza de las Proporciones',
-    genre: 'Tower Defense Táctico y Balística Cartesiana',
+    genre: 'Tower Defense Táctico y Balística Cartesiana 2D (Phaser 3)',
     cnebCompetency: 'Resuelve problemas de cantidad, forma, movimiento y localización.',
-    readiness: 'PLANNED_PHASE_3',
+    readiness: 'ACTIVE_VERTICAL_SLICE',
     mechanicsSummary: [
-      'Tanques visuales de fracciones (3/4, 5/8) y mezclas porcentuales exactas',
-      'Ajuste de ángulos (45°, 60°) y coordenadas (x, y) en morteros parabólicos',
-      'Defensa táctica en tiempo real sin formularios de examen',
+      'Reactores visuales de fracciones (1/2, 1/4, 1/8) para igualar escudos enemigos',
+      'Mezclador porcentual dual (complemento al 100 % y conversión 3/4 ↔ 75 %)',
+      'Artillería parabólica en plano cartesiano (x, y) ajustando ángulo θ y velocidad v₀',
     ],
-    telemetryIndicators: ['Exactitud proporcional', 'Precisión angular y cartesiana'],
+    telemetryIndicators: ['Exactitud proporcional', 'Convergencia angular y cartesiana'],
   },
 ];
 
@@ -79,6 +80,12 @@ const ICONS: Record<CourseAreaId, React.ReactNode> = {
   HISTORIA: <Compass className="w-7 h-7 text-amber-400" />,
   MATEMATICA: <Castle className="w-7 h-7 text-violet-400" />,
 };
+
+function moduleToView(mod: PlayableModuleId): AppView {
+  if (mod === 'HISTORIA') return 'GAME_HISTORIA';
+  if (mod === 'MATEMATICA') return 'GAME_MATEMATICA';
+  return 'GAME_CIENCIAS';
+}
 
 export default function App() {
   const [modules, setModules] = useState<CourseModuleDescriptor[]>(FALLBACK_MODULES);
@@ -122,7 +129,7 @@ export default function App() {
       localStorage.setItem('amautalab_student_alias', session.studentAlias);
       localStorage.setItem('amautalab_student_session', JSON.stringify(session));
       setTeacherPanelModule(targetModule);
-      setView(targetModule === 'HISTORIA' ? 'GAME_HISTORIA' : 'GAME_CIENCIAS');
+      setView(moduleToView(targetModule));
     } catch (err) {
       if (!soaConnected) {
         const fallback: StudentSession = {
@@ -135,7 +142,7 @@ export default function App() {
         };
         setStudentSession(fallback);
         setTeacherPanelModule(targetModule);
-        setView(targetModule === 'HISTORIA' ? 'GAME_HISTORIA' : 'GAME_CIENCIAS');
+        setView(moduleToView(targetModule));
       } else {
         setJoinError(err instanceof Error ? err.message : 'No se pudo conectar al aula.');
       }
@@ -147,7 +154,7 @@ export default function App() {
   const openModuleFromNav = (target: PlayableModuleId) => {
     if (studentSession) {
       setTeacherPanelModule(target);
-      setView(target === 'HISTORIA' ? 'GAME_HISTORIA' : 'GAME_CIENCIAS');
+      setView(moduleToView(target));
     } else {
       void ensureSessionAndOpen(target);
     }
@@ -211,6 +218,19 @@ export default function App() {
 
             <button
               type="button"
+              onClick={() => openModuleFromNav('MATEMATICA')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                view === 'GAME_MATEMATICA'
+                  ? 'bg-violet-500 text-white border-violet-400'
+                  : 'bg-violet-500/15 border-violet-500/40 text-violet-200 hover:bg-violet-500/25'
+              }`}
+            >
+              <Castle className="w-3.5 h-3.5" />
+              La Fortaleza
+            </button>
+
+            <button
+              type="button"
               onClick={() => setView('TEACHER_PANEL')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
                 view === 'TEACHER_PANEL'
@@ -223,7 +243,7 @@ export default function App() {
             </button>
 
             <span
-              className={`hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+              className={`hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
                 soaConnected
                   ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
                   : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
@@ -258,6 +278,17 @@ export default function App() {
             onBackToHub={() => setView('HUB')}
           />
         </main>
+      ) : view === 'GAME_MATEMATICA' && studentSession ? (
+        <main className="flex-1">
+          <FortalezaWorkspace
+            session={studentSession}
+            onOpenTeacherPanel={() => {
+              setTeacherPanelModule('MATEMATICA');
+              setView('TEACHER_PANEL');
+            }}
+            onBackToHub={() => setView('HUB')}
+          />
+        </main>
       ) : view === 'TEACHER_PANEL' ? (
         <main className="flex-1">
           <TeacherDashboard
@@ -269,19 +300,19 @@ export default function App() {
         <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-8">
           {/* Student Session Bar */}
           <form
-            onSubmit={(e) => void ensureSessionAndOpen('HISTORIA', e)}
-            className="mb-8 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/35 border border-amber-500/30 p-5 flex flex-wrap items-end justify-between gap-4 shadow-xl shadow-slate-950/50"
+            onSubmit={(e) => void ensureSessionAndOpen('MATEMATICA', e)}
+            className="mb-8 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-violet-950/40 border border-violet-500/35 p-5 flex flex-wrap items-end justify-between gap-4 shadow-xl shadow-slate-950/50"
           >
             <div className="max-w-xl">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400">
-                Hitos 1 y 2 Activos · Identificación de Sesión Estudiantil (SVC-01)
+              <span className="text-[11px] font-bold uppercase tracking-widest text-violet-400">
+                3 Módulos Jugables 100% · Identificación de Sesión Estudiantil (SVC-01)
               </span>
               <h2 className="text-2xl sm:text-3xl font-black mt-1 leading-tight">
                 Aprende experimentando con mundos reales, cero cuestionarios
               </h2>
               <p className="text-xs sm:text-sm text-slate-400 mt-1.5">
                 Conéctate a tu aula para transmitir telemetría invisible (<em>Stealth Assessment</em>) en tiempo real al
-                Panel Analítico Docente.
+                Panel Analítico Docente en Ciencias, Historia y Matemática.
               </p>
             </div>
 
@@ -307,7 +338,7 @@ export default function App() {
                     value={aliasInput}
                     onChange={(e) => setAliasInput(e.target.value)}
                     placeholder="Ej. Camila_2A"
-                    className="w-44 rounded-xl bg-slate-950 border border-slate-700 pl-8 pr-3 py-2 text-xs font-semibold text-white focus:outline-none focus:border-amber-400"
+                    className="w-44 rounded-xl bg-slate-950 border border-slate-700 pl-8 pr-3 py-2 text-xs font-semibold text-white focus:outline-none focus:border-violet-400"
                     required
                   />
                 </div>
@@ -315,54 +346,62 @@ export default function App() {
               <button
                 type="submit"
                 disabled={joining}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition shadow-lg shadow-amber-500/20"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-500 hover:bg-violet-400 text-white text-xs font-black transition shadow-lg shadow-violet-500/25"
               >
                 <Play className="w-4 h-4 fill-current" />
-                {joining ? 'Conectando...' : 'Jugar Crónicas del Tiempo'}
+                {joining ? 'Conectando...' : 'Jugar La Fortaleza'}
               </button>
             </div>
             {joinError && <p className="w-full text-xs text-rose-400 font-semibold">{joinError}</p>}
           </form>
 
-          {/* 3 Modular Course Cards */}
+          {/* 3 Modular Course Cards — All 3 Active & 100% Playable! */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {modules.map((mod) => {
-              const isPlayable = mod.readiness === 'ACTIVE_VERTICAL_SLICE' && (mod.id === 'CIENCIAS' || mod.id === 'HISTORIA');
               const isHistoria = mod.id === 'HISTORIA';
+              const isMatematica = mod.id === 'MATEMATICA';
+              const cardAccent = isHistoria
+                ? 'border-amber-500/60 shadow-amber-950/35'
+                : isMatematica
+                ? 'border-violet-500/60 shadow-violet-950/35'
+                : 'border-cyan-500/60 shadow-cyan-950/40';
+              const badgeAccent = isHistoria
+                ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                : isMatematica
+                ? 'bg-violet-500/15 text-violet-300 border-violet-500/40'
+                : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
+              const btnAccent = isHistoria
+                ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                : isMatematica
+                ? 'bg-violet-500 hover:bg-violet-400 text-white'
+                : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950';
+              const bulletAccent = isHistoria
+                ? 'text-amber-400'
+                : isMatematica
+                ? 'text-violet-400'
+                : 'text-cyan-400';
+              const ctaText = isHistoria
+                ? 'Iniciar Travesía'
+                : isMatematica
+                ? 'Defender Fortaleza'
+                : 'Iniciar Laboratorio';
+
               return (
                 <article
                   key={mod.id}
-                  className={`rounded-2xl border p-6 flex flex-col justify-between transition ${
-                    isPlayable
-                      ? isHistoria
-                        ? 'bg-slate-900/95 border-amber-500/60 shadow-xl shadow-amber-950/35'
-                        : 'bg-slate-900/95 border-cyan-500/60 shadow-xl shadow-cyan-950/40'
-                      : 'bg-slate-900/45 border-slate-800'
-                  }`}
+                  className={`rounded-2xl border p-6 flex flex-col justify-between transition bg-slate-900/95 shadow-xl ${cardAccent}`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-4">
                       <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800">{ICONS[mod.id]}</div>
-                      <span
-                        className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${
-                          isPlayable
-                            ? isHistoria
-                              ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
-                              : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
-                            : 'bg-slate-800 text-slate-400 border-slate-700'
-                        }`}
-                      >
-                        {isPlayable
-                          ? `Hito ${mod.milestone ?? (isHistoria ? 2 : 1)} · Jugable 100%`
-                          : 'Siguiente Fase Modular'}
+                      <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${badgeAccent}`}>
+                        Hito {mod.milestone ?? (isHistoria ? 2 : isMatematica ? 3 : 1)} · Jugable 100%
                       </span>
                     </div>
 
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{mod.areaTitle}</p>
                     <h3 className="text-xl font-black text-white mt-0.5">{mod.gameTitle}</h3>
-                    <p className={`text-xs font-medium mt-1 ${isHistoria ? 'text-amber-300/90' : 'text-cyan-300/90'}`}>
-                      {mod.genre}
-                    </p>
+                    <p className={`text-xs font-medium mt-1 ${bulletAccent}`}>{mod.genre}</p>
 
                     <p className="text-xs text-slate-400 mt-3 leading-relaxed border-l-2 border-slate-700 pl-3">
                       {mod.cnebCompetency}
@@ -371,7 +410,7 @@ export default function App() {
                     <ul className="mt-4 space-y-2">
                       {mod.mechanicsSummary.map((m) => (
                         <li key={m} className="text-xs text-slate-300 flex items-start gap-2">
-                          <span className={`${isHistoria ? 'text-amber-400' : 'text-cyan-400'} font-bold`}>•</span>
+                          <span className={`${bulletAccent} font-bold`}>•</span>
                           <span>{m}</span>
                         </li>
                       ))}
@@ -383,22 +422,14 @@ export default function App() {
                       <Clock className="w-3.5 h-3.5" />
                       Telemetría CNEB activa
                     </span>
-                    {isPlayable ? (
-                      <button
-                        type="button"
-                        onClick={() => void ensureSessionAndOpen(mod.id as PlayableModuleId)}
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-slate-950 text-xs font-black transition ${
-                          isHistoria ? 'bg-amber-500 hover:bg-amber-400' : 'bg-cyan-500 hover:bg-cyan-400'
-                        }`}
-                      >
-                        <Play className="w-3.5 h-3.5 fill-current" />
-                        {isHistoria ? 'Iniciar Travesía' : 'Iniciar Laboratorio'}
-                      </button>
-                    ) : (
-                      <span className="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-400">
-                        Programado
-                      </span>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => void ensureSessionAndOpen(mod.id as PlayableModuleId)}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black transition ${btnAccent}`}
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      {ctaText}
+                    </button>
                   </div>
                 </article>
               );

@@ -252,6 +252,41 @@ const HISTORIA_DEMO: DemoEvent[] = [
   { studentAlias: 'Demo_Diego', chamberId: 'TAMBO_3_ANACRONISMOS', eventType: 'CONCEPTUAL_ERROR', parameters: { errorCode: 'FALSO_POSITIVO_TECNOLOGIA_ANDINA' }, durationMs: 72000 },
 ];
 
+const MATEMATICA_DEMO: DemoEvent[] = [
+  // Demo_Lucia — Logro destacado: fracciones limpias, conversión 3/4 = 75%, balística precisa
+  { studentAlias: 'Demo_Lucia', chamberId: 'OLEADA_1_FRACCIONES', eventType: 'ATTEMPT', parameters: { target: '3/4', loadedEighths: 6, outcome: 'EXACTO' }, durationMs: 14000 },
+  { studentAlias: 'Demo_Lucia', chamberId: 'OLEADA_1_FRACCIONES', eventType: 'ATTEMPT', parameters: { target: '7/8', loadedEighths: 7, outcome: 'EXACTO' }, durationMs: 36000 },
+  { studentAlias: 'Demo_Lucia', chamberId: 'OLEADA_1_FRACCIONES', eventType: 'CHAMBER_COMPLETED', parameters: { attempts: 4, errorsCount: 0 }, durationMs: 41000 },
+  { studentAlias: 'Demo_Lucia', chamberId: 'OLEADA_2_PORCENTAJES', eventType: 'ATTEMPT', parameters: { cyanPct: 75, magentaPct: 25, outcome: 'EXACTO' }, durationMs: 45000 },
+  { studentAlias: 'Demo_Lucia', chamberId: 'OLEADA_2_PORCENTAJES', eventType: 'CHAMBER_COMPLETED', parameters: { attempts: 4, errorsCount: 0 }, durationMs: 54000 },
+  { studentAlias: 'Demo_Lucia', chamberId: 'OLEADA_3_BALISTICA', eventType: 'ATTEMPT', parameters: { angleDeg: 45, v0: 9.0, outcome: 'TARGET', deltaUnits: 0.1 }, durationMs: 22000 },
+  { studentAlias: 'Demo_Lucia', chamberId: 'OLEADA_3_BALISTICA', eventType: 'ATTEMPT', parameters: { angleDeg: 60, v0: 11.0, outcome: 'TARGET', deltaUnits: 0.19 }, durationMs: 48000 },
+  { studentAlias: 'Demo_Lucia', chamberId: 'OLEADA_3_BALISTICA', eventType: 'CHAMBER_COMPLETED', parameters: { attempts: 3, errorsCount: 0 }, durationMs: 72000 },
+  { studentAlias: 'Demo_Lucia', chamberId: 'OLEADA_3_BALISTICA', eventType: 'LAB_COMPLETED', parameters: { totalDurationMs: 167000 }, durationMs: 167000 },
+  // Demo_Mateo — Logro esperado: un muro bloqueado y una conversión 3/4 -> %
+  { studentAlias: 'Demo_Mateo', chamberId: 'OLEADA_1_FRACCIONES', eventType: 'CONCEPTUAL_ERROR', parameters: { errorCode: 'FRACCION_SOBRECARGA' }, durationMs: 18000 },
+  { studentAlias: 'Demo_Mateo', chamberId: 'OLEADA_1_FRACCIONES', eventType: 'CHAMBER_COMPLETED', parameters: { attempts: 5, errorsCount: 1 }, durationMs: 62000 },
+  { studentAlias: 'Demo_Mateo', chamberId: 'OLEADA_2_PORCENTAJES', eventType: 'CONCEPTUAL_ERROR', parameters: { errorCode: 'CONVERSION_FRACCION_PORCENTAJE' }, durationMs: 50000 },
+  { studentAlias: 'Demo_Mateo', chamberId: 'OLEADA_2_PORCENTAJES', eventType: 'CHAMBER_COMPLETED', parameters: { attempts: 5, errorsCount: 1 }, durationMs: 79000 },
+  { studentAlias: 'Demo_Mateo', chamberId: 'OLEADA_3_BALISTICA', eventType: 'ATTEMPT', parameters: { angleDeg: 30, v0: 9.5, outcome: 'WALL', deltaUnits: 4.1 }, durationMs: 20000 },
+  { studentAlias: 'Demo_Mateo', chamberId: 'OLEADA_3_BALISTICA', eventType: 'CONCEPTUAL_ERROR', parameters: { errorCode: 'ANGULO_MURO_BLOQUEO' }, durationMs: 20000 },
+  { studentAlias: 'Demo_Mateo', chamberId: 'OLEADA_3_BALISTICA', eventType: 'ATTEMPT', parameters: { angleDeg: 45, v0: 9.0, outcome: 'TARGET', deltaUnits: 0.1 }, durationMs: 42000 },
+  { studentAlias: 'Demo_Mateo', chamberId: 'OLEADA_3_BALISTICA', eventType: 'CHAMBER_COMPLETED', parameters: { attempts: 4, errorsCount: 1 }, durationMs: 95000 },
+  // Demo_Valeria — En proceso: errores en equivalencias de fracciones y complemento a 100%
+  { studentAlias: 'Demo_Valeria', chamberId: 'OLEADA_1_FRACCIONES', eventType: 'CONCEPTUAL_ERROR', parameters: { errorCode: 'FRACCION_EQUIVALENCIA_ERRONEA' }, durationMs: 24000 },
+  { studentAlias: 'Demo_Valeria', chamberId: 'OLEADA_1_FRACCIONES', eventType: 'CHAMBER_COMPLETED', parameters: { attempts: 6, errorsCount: 1 }, durationMs: 85000 },
+  { studentAlias: 'Demo_Valeria', chamberId: 'OLEADA_2_PORCENTAJES', eventType: 'CONCEPTUAL_ERROR', parameters: { errorCode: 'PORCENTAJE_COMPLEMENTO_100' }, durationMs: 32000 },
+  { studentAlias: 'Demo_Valeria', chamberId: 'OLEADA_2_PORCENTAJES', eventType: 'CONCEPTUAL_ERROR', parameters: { errorCode: 'PORCENTAJE_INVERSION_MEZCLA' }, durationMs: 60000 },
+  { studentAlias: 'Demo_Valeria', chamberId: 'OLEADA_2_PORCENTAJES', eventType: 'CHAMBER_COMPLETED', parameters: { attempts: 6, errorsCount: 2 }, durationMs: 102000 },
+  // Demo_Diego — En inicio: confusión de denominadores y balística con alcance corto
+  { studentAlias: 'Demo_Diego', chamberId: 'OLEADA_1_FRACCIONES', eventType: 'CONCEPTUAL_ERROR', parameters: { errorCode: 'FRACCION_EQUIVALENCIA_ERRONEA' }, durationMs: 21000 },
+  { studentAlias: 'Demo_Diego', chamberId: 'OLEADA_1_FRACCIONES', eventType: 'CONCEPTUAL_ERROR', parameters: { errorCode: 'FRACCION_SOBRECARGA' }, durationMs: 44000 },
+  { studentAlias: 'Demo_Diego', chamberId: 'OLEADA_3_BALISTICA', eventType: 'ATTEMPT', parameters: { angleDeg: 35, v0: 7.0, outcome: 'SHORT', deltaUnits: 3.4 }, durationMs: 30000 },
+  { studentAlias: 'Demo_Diego', chamberId: 'OLEADA_3_BALISTICA', eventType: 'CONCEPTUAL_ERROR', parameters: { errorCode: 'BALISTICA_ALCANCE_CORTO' }, durationMs: 30000 },
+  { studentAlias: 'Demo_Diego', chamberId: 'OLEADA_3_BALISTICA', eventType: 'ATTEMPT', parameters: { angleDeg: 30, v0: 8.5, outcome: 'WALL', deltaUnits: 4.0 }, durationMs: 55000 },
+  { studentAlias: 'Demo_Diego', chamberId: 'OLEADA_3_BALISTICA', eventType: 'CONCEPTUAL_ERROR', parameters: { errorCode: 'ANGULO_MURO_BLOQUEO' }, durationMs: 55000 },
+];
+
 analyticsRouter.post('/classroom/:classroomCode/demo-seed', (req, res) => {
   const code = req.params.classroomCode.trim().toUpperCase();
   const moduleId = resolvePlayableModule(req.query.moduleId);
@@ -261,7 +296,8 @@ analyticsRouter.post('/classroom/:classroomCode/demo-seed', (req, res) => {
     return;
   }
 
-  const demoEvents = moduleId === 'HISTORIA' ? HISTORIA_DEMO : CIENCIAS_DEMO;
+  const demoEvents =
+    moduleId === 'HISTORIA' ? HISTORIA_DEMO : moduleId === 'MATEMATICA' ? MATEMATICA_DEMO : CIENCIAS_DEMO;
 
   const tx = db.transaction(() => {
     db.prepare(
